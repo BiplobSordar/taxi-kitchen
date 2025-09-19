@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taxi Kitchen</title>
+  <link rel="shortcut icon" href="https://img.icons8.com/?size=160&id=82486&format=png" type="image/x-icon" />
+
+  <!-- Tailwind + DaisyUI -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4/dist/full.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Mooli&display=swap" rel="stylesheet" />
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+  <style>
+    * {
+      font-family: "Mooli", sans-serif;
+    }
+
+    .food-scroll-container {
+      max-height: calc(100vh - 220px);
+      overflow-y: auto;
+    }
+
+    .sticky-sidebar {
+      position: sticky;
+      top: 20px;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+    }
+  </style>
+</head>
+
+<body class=" bg-[url('./assets/bg.png')]">
+
+  <!-- Header / Hero -->
+  <header class="bg-amber-200 text-white relative overflow-hidden">
+    <div class="container mx-auto flex flex-col items-center justify-center min-h-[50vh] py-12 px-4 text-center">
+      <img src="./assets/logo.png" alt="">
+      <h1 class="text-4xl md:text-5xl font-bold mb-4">🚕 TAXI KITCHEN</h1>
+      <p class="text-lg md:text-xl max-w-2xl mb-6">Serving delicious meals on the go! Experience authentic cuisine with our
+        special delivery service.</p>
+      <div class="flex gap-4">
+        <button onclick="toggleCategories()"
+          class="bg-white text-amber-600 px-4 py-2 rounded md:hidden">Categories</button>
+        <button onclick="toggleCart()" class="bg-white text-amber-600 px-4 py-2 rounded md:hidden">Cart</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Categories Sidebar -->
+  <aside id="mobile-categories"
+    class="fixed top-0 left-0 h-full w-[70%] max-w-xs bg-white shadow-lg transform -translate-x-full transition-transform duration-300 z-50 p-4 overflow-y-auto lg:hidden">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-xl font-bold text-amber-800">Categories</h2>
+      <button onclick="closeCategories()" class="text-2xl font-bold">&times;</button>
+    </div>
+    <div id="mobile-category-loading" class="flex justify-center py-6">
+      <span class="loading loading-spinner loading-lg text-amber-600">Loading...</span>
+    </div>
+    <div id="mobile-category-error" class="hidden text-center">
+      <p class="text-red-500 mb-2">⚠️ Failed to load categories</p>
+      <button onclick="loadCategory(true)" class="btn btn-sm bg-amber-500 text-white">Retry</button>
+    </div>
+    <div id="mobile-category-container" class="grid grid-cols-1 gap-3 hidden"></div>
+  </aside>
+
+  <!-- Mobile Cart Sidebar -->
+  <aside id="mobile-cart"
+    class="fixed top-0 right-0 h-full w-[70%] max-w-xs bg-white shadow-lg transform translate-x-full transition-transform duration-300 z-50 p-4 overflow-y-auto lg:hidden">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-xl font-bold text-amber-800">Your Cart</h2>
+      <button onclick="closeCart()" class="text-2xl font-bold">&times;</button>
+    </div>
+    <div id="mobile-empty-cart" class="text-center text-amber-600">
+      <i class="fas fa-shopping-cart text-4xl opacity-50 mb-3"></i>
+      <p>Your cart is empty</p>
+    </div>
+    <div id="mobile-cart-container" class="hidden grid gap-4"></div>
+    <div id="mobile-cart-summary" class="hidden bg-amber-100 p-4 rounded-lg mt-6">
+      <div class="flex justify-between"><span>Subtotal:</span><span id="mobile-cart-subtotal">0</span> BDT</div>
+      <div class="flex justify-between"><span>Tax (5%):</span><span id="mobile-cart-tax">0</span> BDT</div>
+      <div class="flex justify-between font-bold text-lg"><span>Total:</span><span id="mobile-cart-total">0</span> BDT
+      </div>
+      <button class="btn btn-block bg-amber-500 text-white mt-4">Checkout</button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="container mx-auto px-4 grid lg:grid-cols-12 gap-6 mt-6">
+    <!-- Categories Desktop -->
+    <aside class="lg:col-span-3 bg-white rounded-xl shadow-md p-5 sticky-sidebar hidden lg:block">
+      <h2 class="text-xl font-bold text-amber-800 mb-4 text-center">Categories</h2>
+      <div id="category-loading" class="flex justify-center py-6">
+        <span class="loading loading-spinner loading-lg text-amber-600"></span>
+      </div>
+      <div id="category-error" class="hidden text-center">
+        <p class="text-red-500 mb-2"> Failed to load categories</p>
+        <button onclick="loadCategory()" class="btn btn-sm bg-amber-500 text-white">Retry</button>
+      </div>
+      <div id="category-container" class="grid grid-cols-1 gap-3 hidden"></div>
+    </aside>
+
+    <!-- Foods -->
+    <section id="foods" class="lg:col-span-6 bg-white rounded-xl shadow-md p-5 food-scroll-container">
+      <h2 class="text-xl font-bold text-amber-800 mb-4 text-center">Our Foods</h2>
+      <div id="food-loading" class="flex justify-center py-6">
+        <span class="loading loading-spinner loading-lg text-amber-600"></span>
+      </div>
+      <div id="food-error" class="hidden text-center">
+        <p class="text-red-500 mb-2">⚠️ Failed to load foods</p>
+        <button onclick="retryFoods()" class="btn btn-sm bg-amber-500 text-white">Retry</button>
+      </div>
+      <div id="food-container" class="grid md:grid-cols-2 gap-5 hidden"></div>
+      <div class="text-center mt-4 hidden" id="load-more-container">
+        <button onclick="loadMoreFoods()"
+          class="btn btn-outline border-amber-500 text-amber-600 hover:bg-amber-500 hover:text-white">
+          Load More
+        </button>
+      </div>
+    </section>
+
+    <!-- Cart Desktop -->
+    <aside class="lg:col-span-3 bg-white rounded-xl shadow-md p-5 sticky-sidebar hidden lg:block">
+      <h2 class="text-xl font-bold text-amber-800 mb-4 text-center">Your Cart</h2>
+      <div id="empty-cart" class="text-center text-amber-600">
+        <i class="fas fa-shopping-cart text-4xl opacity-50 mb-3"></i>
+        <p>Your cart is empty</p>
+      </div>
+      <div id="cart-container" class="hidden grid gap-4"></div>
+      <div id="cart-summary" class="hidden bg-amber-100 p-4 rounded-lg mt-6">
+        <div class="flex justify-between"><span>Subtotal:</span><span id="cart-subtotal">0</span> BDT</div>
+        <div class="flex justify-between"><span>Tax (5%):</span><span id="cart-tax">0</span> BDT</div>
+        <div class="flex justify-between font-bold text-lg"><span>Total:</span><span id="cart-total">0</span> BDT
+        </div>
+        <button class="btn btn-block bg-amber-500 text-white mt-4">Checkout</button>
+      </div>
+    </aside>
+  </main>
+
+  <dialog id="food-modal" class="modal">
+  <div class="modal-box bg-white relative">
+  
+    <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2" onclick="closeModal()">✕</button>
+
+   
+    <img id="modal-img" class="w-full h-48 object-cover rounded-lg mb-4" />
+
+   
+    <h3 id="modal-title" class="text-xl font-bold mb-2"></h3>
+    <p id="modal-price" class="text-amber-600 font-semibold mb-3"></p>
+    <p id="modal-desc" class="text-gray-600 text-sm mb-4"></p>
+
+    
+    <button id="modal-add" class="btn bg-amber-500 text-white w-full">Add to Cart</button>
+  </div>
+</dialog>
+
+  <!-- Footer -->
+  <footer class="bg-amber-800 text-amber-100 mt-16 py-10 px-4">
+    <div class="container mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div>
+          <h3 class="text-xl font-bold mb-4">Taxi Kitchen</h3>
+          <p>Delivering delicious meals straight to your doorstep. Experience authentic cuisine with our
+            special delivery service.</p>
+        </div>
+        <div>
+          <h3 class="text-xl font-bold mb-4">Contact Us</h3>
+          <p><i class="fas fa-map-marker-alt mr-2"></i> 123 Food Street, Culinary City</p>
+          <p><i class="fas fa-phone mr-2"></i> +880 1234 567890</p>
+          <p><i class="fas fa-envelope mr-2"></i> info@taxikitchen.com</p>
+        </div>
+        <div>
+          <h3 class="text-xl font-bold mb-4">Opening Hours</h3>
+          <p>Monday - Friday: 10am - 10pm</p>
+          <p>Saturday - Sunday: 9am - 11pm</p>
+          <div class="flex mt-4 gap-4">
+            <a href="#" class="text-2xl"><i class="fab fa-facebook"></i></a>
+            <a href="#" class="text-2xl"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="text-2xl"><i class="fab fa-twitter"></i></a>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-amber-700 mt-8 pt-6 text-center">
+        <p>© 2023 Taxi Kitchen. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JS -->
+  <script src="script.js">
+    
+  </script>
+
+</body>
+
+</html>
